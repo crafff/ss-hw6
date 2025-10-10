@@ -7,6 +7,18 @@
 <div id="todos">
   <% @todos.each do |todo| %>
     <%= render todo %>
+
+    <p>
+      <strong>Due Date:</strong>
+      <%= todo.due_date %>
+    </p>
+
+    <!-- Show status -->
+    <p>
+      <strong>Status:</strong>
+      <%= todo.done ? "Done" : "Not Done" %>
+    </p>
+
     <p>
       <%= link_to "Show this todo", todo %>
     </p>
