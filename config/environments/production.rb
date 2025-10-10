@@ -7,7 +7,7 @@ Rails.application.configure do
   config.enable_reloading = false
 
   # Eager load code on boot for better performance and memory savings (ignored by Rake tasks).
-  config.eager_load = true
+  config.eager_load = false
 
   # Full error reports are disabled.
   config.consider_all_requests_local = false
@@ -88,7 +88,7 @@ Rails.application.configure do
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   # 禁用 SolidCable 的数据库连接
-  unless ENV['RAILS_ENV'] == 'assets:precompile'
+  if Rails.env.production?
     SolidCable::Record.establish_connection(:production)
   end
 
