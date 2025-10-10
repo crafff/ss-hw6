@@ -15,7 +15,17 @@
     <%= form.label :description, style: "display: block" %>
     <%= form.text_field :description %>
   </div>
+  
+  <div>
+    <%= form.label :due_date, style: "display: block" %>
+    <%= form.datetime_select :due_date %>
+  </div>
 
+  <div>
+    <%= form.label :done, style: "display: block" %>
+    <%= form.check_box :done %>
+  </div>
+  
   <div>
     <%= form.submit %>
   </div>
