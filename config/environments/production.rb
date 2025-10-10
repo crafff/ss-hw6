@@ -87,4 +87,9 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # 禁用 SolidCable 的数据库连接
+  if Rails.env.production?
+    SolidCable::Record.establish_connection(:production)
+  end
+
 end
