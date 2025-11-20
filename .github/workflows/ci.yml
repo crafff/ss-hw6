@@ -6,100 +6,101 @@ on:
 
 jobs:
   security_scan:
-  name: Security Scan
-  runs-on: ubuntu-latest
+    name: Security Scan
+    runs-on: ubuntu-latest
 
-  steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-      ruby-version: .ruby-version
-      bundler-cache: true
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
 
-    - name: Run Brakeman security scan
-      run: bin/brakeman --no-pager
+      - name: Run Brakeman security scan
+        run: bin/brakeman --no-pager
 
-    - name: Audit JavaScript dependencies
-      run: bin/importmap audit
+      - name: Audit JavaScript dependencies
+        run: bin/importmap audit
 
-lint:
-  name: Code Linting
-  runs-on: ubuntu-latest
+  lint:
+    name: Code Linting
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout code
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Ruby
-    uses: ruby/setup-ruby@v1
-    with:
-      ruby-version: .ruby-version
-      bundler-cache: true
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
   
-  - name: Run RuboCop
-    run: bin/rubocop
+      - name: Run RuboCop
+        run: bin/rubocop
 
-test:
-  name: Run Tests
-  runs-on: ubuntu-latest
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Install Chrome
-    run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable -y google-chrome-stable
+    steps:
+      - name: Install Chrome
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable -y google-chrome-stable
+      
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
   
-  - name: Checkout code
-    uses: actions/checkout@v4
-
-  - name: Set up Ruby
-    uses: ruby/setup-ruby@v1
-    with:
-      ruby-version: .ruby-version
-      bundler-cache: true
+      - name: Set up database
+        env:
+          RAILS_ENV: test
+        run: |
+          bin/rails db:create
+          bin/rails db:schema:load
   
-  - name: Set up database
-    env:
-      RAILS_ENV: test
-    run: |
-      bin/rails db:create
-      bin/rails db:schema:load
+      - name: Run tests
+        env:
+          RAILS_ENV: test
+        run: bin/rails test test:system
   
-  - name: Run tests
-    env:
-    RAILS_ENV: test
-    run: bin/rails test test:system
-  
-  - name: Upload screenshots (if tests fail)
-    uses: actions/upload-artifact@v4
-    if: failure()
-    with:
-      name: screenshots
-      path: tmp/screenshots
-      if-no-files-found: ignore
+      - name: Upload screenshots (if tests fail)
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: tmp/screenshots
+          if-no-files-found: ignore
 
-cucumber:
-  name: Cucumber Tests
-  runs-on: ubuntu-latest
-steps:
-  - name: Checkout code
-    uses: actions/checkout@v4
-  
-  - name: Set up Ruby
-    uses: ruby/setup-ruby@v1
-    with:
-      ruby-version: .ruby-version
-      bundler-cache: true
+  cucumber:
+    name: Cucumber Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
 
-  - name: Set up database
-    env:
-      RAILS_ENV: test
-    run: |
-      bin/rails db:create
-      bin/rails db:schema:load
+      - name: Set up database
+        env:
+          RAILS_ENV: test
+        run: |
+          bin/rails db:create
+          bin/rails db:schema:load
 
-  - name: Run Cucumber tests
-    env:
-      RAILS_ENV: test
-    run: bundle exec cucumber
+      - name: Run Cucumber tests
+        env:
+          RAILS_ENV: test
+        run: bundle exec cucumber
