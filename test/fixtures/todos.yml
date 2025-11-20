@@ -2,6 +2,10 @@
 
 one:
   description: MyString
+  done: false
+  due_date: <%= 1.day.from_now %>
 
 two:
   description: MyString
+  done: false
+  due_date: <%= 2.days.from_now %>
