@@ -46,9 +46,29 @@ jobs:
     name: Run Tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: localhost
+
     steps:
       - name: Install Chrome
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable -y google-chrome-stable
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable
       
       - name: Checkout code
         uses: actions/checkout@v4
@@ -60,15 +80,11 @@ jobs:
           bundler-cache: true
   
       - name: Set up database
-        env:
-          RAILS_ENV: test
         run: |
           bin/rails db:create
           bin/rails db:schema:load
   
       - name: Run tests
-        env:
-          RAILS_ENV: test
         run: bin/rails test test:system
   
       - name: Upload screenshots (if tests fail)
@@ -82,7 +98,27 @@ jobs:
   cucumber:
     name: Cucumber Tests
     runs-on: ubuntu-latest
-    
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: localhost
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -94,13 +130,9 @@ jobs:
           bundler-cache: true
 
       - name: Set up database
-        env:
-          RAILS_ENV: test
         run: |
           bin/rails db:create
           bin/rails db:schema:load
 
       - name: Run Cucumber tests
-        env:
-          RAILS_ENV: test
         run: bundle exec cucumber

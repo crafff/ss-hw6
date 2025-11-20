@@ -91,5 +91,4 @@ Rails.application.configure do
   # if Rails.env.production?
   #   SolidCable::Record.establish_connection(:production)
   # end
-
 end
